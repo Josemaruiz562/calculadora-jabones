@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Saponificación - Jabones Artesanales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .calculator-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .oil-table {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .oil-characteristics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .characteristic-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .tips {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .tips h3 {
+            color: #d84315;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tip-item {
+            background: rgba(255,255,255,0.7);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff7043;
+        }
+
+        .recipe-section {
+            grid-column: 1 / -1;
+        }
+
+        .recipe-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .oil-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .oil-input input[type="number"] {
+            width: 80px;
+            margin: 0;
+        }
+
+        .oil-input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .oil-input-row:hover {
+            border-color: #667eea;
+        }
+
+        .recipe-oil-select {
+            flex: 1;
+            min-width: 180px;
+            margin: 0;
+            background: white;
+        }
+
+        .recipe-oil-weight {
+            width: 100px;
+            margin: 0;
+            background: white;
+        }
+
+        .remove-oil {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-oil:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .recipe-controls {
+            margin-bottom: 20px;
+        }
+
+        .add-oil-btn {
+            background: #28a745;
+            padding: 10px 20px;
+            font-size: 1em;
+        }
+
+        .add-oil-btn:hover {
+            background: #218838;
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .superfat-info {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .superfat-info h3 {
+            color: #155724;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .superfat-info p {
+            color: #155724;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .superfat-ranges {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .range-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9em;
+        }
+
+        .range-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.8em;
+            min-width: 50px;
+            text-align: center;
+            color: white;
+        }
+
+        .range-cleaning { background: #6c757d; }
+        .range-standard { background: #28a745; }
+        .range-sensitive { background: #17a2b8; }
+        .range-nutritive { background: #ffc107; color: #333; }
+        .range-max { background: #dc3545; }
+
+        .superfat-warning {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid #dc3545;
+            padding: 10px;
+            border-radius: 6px;
+            color: #721c24;
+            font-size: 0.9em;
+        }
+
+        .water-info {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .water-info h3 {
+            color: #0d47a1;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .water-info p {
+            color: #0d47a1;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .water-ratios {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .ratio-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9em;
+        }
+
+        .ratio-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.8em;
+            min-width: 40px;
+            text-align: center;
+            color: white;
+        }
+
+        .ratio-concentrated { background: #ff9800; }
+        .ratio-standard { background: #2196f3; }
+        .ratio-diluted { background: #4caf50; }
+
+        .water-tip {
+            background: rgba(33, 150, 243, 0.1);
+            border: 1px solid #2196f3;
+            padding: 10px;
+            border-radius: 6px;
+            color: #0d47a1;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧼 Calculadora de Saponificación</h1>
+            <p>Herramienta profesional para la elaboración de jabones artesanales con índices precisos de saponificación</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>🧮 Calculadora Simple</h2>
+                <div class="calculator-grid">
+                    <div class="input-group">
+                        <label for="aceite">Tipo de aceite o grasa:</label>
+                        <select id="aceite">
+                            <option value="0.183">Aceite de coco</option>
+                            <option value="0.135" selected>Aceite de oliva</option>
+                            <option value="0.141">Aceite de palma</option>
+                            <option value="0.128">Manteca de karité</option>
+                            <option value="0.128">Aceite de ricino</option>
+                            <option value="0.135">Aceite de girasol</option>
+                            <option value="0.136">Aceite de almendra dulce</option>
+                            <option value="0.140">Sebo (grasa animal)</option>
+                            <option value="0.133">Aceite de aguacate</option>
+                            <option value="0.135">Aceite de soja</option>
+                            <option value="0.137">Aceite de cáñamo</option>
+                            <option value="0.136">Aceite de jojoba</option>
+                            <option value="0.069">Cera de abeja</option>
+                            <option value="0.138">Aceite de macadamia</option>
+                            <option value="0.134">Aceite de argán</option>
+                            <option value="0.139">Manteca de cacao</option>
+                            <option value="0.192">Aceite de coco fraccionado</option>
+                            <option value="0.136">Aceite de rosa mosqueta</option>
+                        </select>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="peso">Peso del aceite (g):</label>
+                            <input type="number" id="peso" placeholder="500" min="1" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label for="descuento">Descuento de sosa (%):</label>
+                            <input type="number" id="descuento" placeholder="5" value="5" min="0" max="20" step="0.5">
+                        </div>
+                    </div>
+
+                    <button onclick="calcularNaOH()">Calcular NaOH</button>
+                    
+                    <div id="resultado" class="results"></div>
+
+                <div class="superfat-info">
+                    <h3>ℹ️ ¿Qué significa el descuento de sosa?</h3>
+                    <p>El <strong>descuento de sosa</strong> (o sobregrasado) consiste en usar menos hidróxido del necesario teóricamente, dejando aceites sin saponificar que nutren la piel.</p>
+                    
+                    <div class="superfat-ranges">
+                        <div class="range-item">
+                            <span class="range-badge range-cleaning">0-2%</span>
+                            <span>Jabón muy limpiador (ropa, vajilla)</span>
+                        </div>
+                        <div class="range-item">
+                            <span class="range-badge range-standard">3-8%</span>
+                            <span>Jabón corporal estándar ⭐ <em>Más recomendado</em></span>
+                        </div>
+                        <div class="range-item">
+                            <span class="range-badge range-sensitive">8-12%</span>
+                            <span>Jabón facial y pieles sensibles</span>
+                        </div>
+                        <div class="range-item">
+                            <span class="range-badge range-nutritive">12-15%</span>
+                            <span>Jabones muy nutritivos (pieles muy secas)</span>
+                        </div>
+                        <div class="range-item">
+                            <span class="range-badge range-max">15-20%</span>
+                            <span>Jabones "super grasos" ⚠️ <em>Máximo recomendado</em></span>
+                        </div>
+                    </div>
+
+                    <div class="superfat-warning">
+                        <strong>⚠️ Importante:</strong> Más de 20% puede hacer el jabón blando, pegajoso y con poca espuma. Recomendamos no superar el 15% para uso general.
+                    </div>
+                </div>
+
+                <div class="water-info">
+                    <h3>💧 Cálculo del Agua para la Lejía</h3>
+                    <p>Esta calculadora usa la relación <strong>agua:sosa de 2.5:1</strong>, que significa 2.5g de agua por cada 1g de NaOH. Esto da una concentración de lejía del ~28%, ideal para la mayoría de recetas.</p>
+                    
+                    <div class="water-ratios">
+                        <div class="ratio-item">
+                            <span class="ratio-badge ratio-concentrated">2:1</span>
+                            <span>Lejía concentrada (~33%) - Traza más rápida</span>
+                        </div>
+                        <div class="ratio-item">
+                            <span class="ratio-badge ratio-standard">2.5:1</span>
+                            <span>Estándar (~28%) ⭐ <em>Usado en esta calculadora</em></span>
+                        </div>
+                        <div class="ratio-item">
+                            <span class="ratio-badge ratio-diluted">3:1</span>
+                            <span>Lejía diluida (~25%) - Más tiempo de trabajo</span>
+                        </div>
+                    </div>
+
+                    <div class="water-tip">
+                        <strong>💡 Consejo:</strong> Usa siempre agua destilada. La relación 2.5:1 ofrece el mejor equilibrio entre tiempo de trabajo y eficiencia para jaboneros de todos los niveles.
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📊 Tabla de Índices</h2>
+                <div class="oil-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aceite/Grasa</th>
+                                <th>Índice NaOH</th>
+                                <th>Características</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Aceite de coco</td><td>0.183</td><td><div class="oil-characteristics"><span class="characteristic-tag">Espumoso</span><span class="characteristic-tag">Limpiador</span></div></td></tr>
+                            <tr><td>Aceite de oliva</td><td>0.135</td><td><div class="oil-characteristics"><span class="characteristic-tag">Suave</span><span class="characteristic-tag">Hidratante</span></div></td></tr>
+                            <tr><td>Aceite de palma</td><td>0.141</td><td><div class="oil-characteristics"><span class="characteristic-tag">Duro</span><span class="characteristic-tag">Espuma</span></div></td></tr>
+                            <tr><td>Manteca de karité</td><td>0.128</td><td><div class="oil-characteristics"><span class="characteristic-tag">Cremoso</span><span class="characteristic-tag">Nutritivo</span></div></td></tr>
+                            <tr><td>Aceite de ricino</td><td>0.128</td><td><div class="oil-characteristics"><span class="characteristic-tag">Muy espumoso</span><span class="characteristic-tag">Humectante</span></div></td></tr>
+                            <tr><td>Aceite de girasol</td><td>0.135</td><td><div class="oil-characteristics"><span class="characteristic-tag">Suave</span><span class="characteristic-tag">Poco duro</span></div></td></tr>
+                            <tr><td>Aceite de almendra</td><td>0.136</td><td><div class="oil-characteristics"><span class="characteristic-tag">Nutritivo</span><span class="characteristic-tag">Suave</span></div></td></tr>
+                            <tr><td>Sebo animal</td><td>0.140</td><td><div class="oil-characteristics"><span class="characteristic-tag">Duro</span><span class="characteristic-tag">Tradicional</span></div></td></tr>
+                            <tr><td>Aceite de aguacate</td><td>0.133</td><td><div class="oil-characteristics"><span class="characteristic-tag">Hidratante</span><span class="characteristic-tag">Suave</span></div></td></tr>
+                            <tr><td>Aceite de soja</td><td>0.135</td><td><div class="oil-characteristics"><span class="characteristic-tag">Suave</span><span class="characteristic-tag">Base</span></div></td></tr>
+                            <tr><td>Aceite de cáñamo</td><td>0.137</td><td><div class="oil-characteristics"><span class="characteristic-tag">Nutritivo</span><span class="characteristic-tag">Omega</span></div></td></tr>
+                            <tr><td>Aceite de jojoba</td><td>0.136</td><td><div class="oil-characteristics"><span class="characteristic-tag">Cera líquida</span><span class="characteristic-tag">Estable</span></div></td></tr>
+                            <tr><td>Cera de abeja</td><td>0.069</td><td><div class="oil-characteristics"><span class="characteristic-tag">Endurecedor</span><span class="characteristic-tag">Protector</span></div></td></tr>
+                            <tr><td>Aceite de macadamia</td><td>0.138</td><td><div class="oil-characteristics"><span class="characteristic-tag">Absorción rápida</span><span class="characteristic-tag">Suave</span></div></td></tr>
+                            <tr><td>Aceite de argán</td><td>0.134</td><td><div class="oil-characteristics"><span class="characteristic-tag">Antioxidante</span><span class="characteristic-tag">Regenerador</span></div></td></tr>
+                            <tr><td>Manteca de cacao</td><td>0.139</td><td><div class="oil-characteristics"><span class="characteristic-tag">Muy duro</span><span class="characteristic-tag">Estable</span></div></td></tr>
+                            <tr><td>Coco fraccionado</td><td>0.192</td><td><div class="oil-characteristics"><span class="characteristic-tag">Muy espumoso</span><span class="characteristic-tag">Limpiador</span></div></td></tr>
+                            <tr><td>Rosa mosqueta</td><td>0.136</td><td><div class="oil-characteristics"><span class="characteristic-tag">Regenerador</span><span class="characteristic-tag">Antienvejecimiento</span></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card recipe-section">
+                <h2>🧪 Calculadora de Recetas Múltiples</h2>
+                <p style="margin-bottom: 20px; color: #666;">Crea recetas con múltiples aceites para obtener las propiedades deseadas:</p>
+                
+                <div class="recipe-inputs" id="recipeInputs">
+                    <div class="oil-input-row">
+                        <select class="recipe-oil-select">
+                            <option value="0.135">Aceite de oliva</option>
+                            <option value="0.183">Aceite de coco</option>
+                            <option value="0.141">Aceite de palma</option>
+                            <option value="0.128">Manteca de karité</option>
+                            <option value="0.128">Aceite de ricino</option>
+                            <option value="0.135">Aceite de girasol</option>
+                            <option value="0.136">Aceite de almendra dulce</option>
+                            <option value="0.140">Sebo (grasa animal)</option>
+                            <option value="0.133">Aceite de aguacate</option>
+                            <option value="0.135">Aceite de soja</option>
+                            <option value="0.137">Aceite de cáñamo</option>
+                            <option value="0.136">Aceite de jojoba</option>
+                            <option value="0.069">Cera de abeja</option>
+                            <option value="0.138">Aceite de macadamia</option>
+                            <option value="0.134">Aceite de argán</option>
+                            <option value="0.139">Manteca de cacao</option>
+                            <option value="0.192">Aceite de coco fraccionado</option>
+                            <option value="0.136">Aceite de rosa mosqueta</option>
+                        </select>
+                        <input type="number" class="recipe-oil-weight" placeholder="200" min="0" step="0.1">
+                        <span>g</span>
+                        <button type="button" class="remove-oil" onclick="removeOilRow(this)">✕</button>
+                    </div>
+                    <div class="oil-input-row">
+                        <select class="recipe-oil-select">
+                            <option value="0.183">Aceite de coco</option>
+                            <option value="0.135">Aceite de oliva</option>
+                            <option value="0.141">Aceite de palma</option>
+                            <option value="0.128">Manteca de karité</option>
+                            <option value="0.128">Aceite de ricino</option>
+                            <option value="0.135">Aceite de girasol</option>
+                            <option value="0.136">Aceite de almendra dulce</option>
+                            <option value="0.140">Sebo (grasa animal)</option>
+                            <option value="0.133">Aceite de aguacate</option>
+                            <option value="0.135">Aceite de soja</option>
+                            <option value="0.137">Aceite de cáñamo</option>
+                            <option value="0.136">Aceite de jojoba</option>
+                            <option value="0.069">Cera de abeja</option>
+                            <option value="0.138">Aceite de macadamia</option>
+                            <option value="0.134">Aceite de argán</option>
+                            <option value="0.139">Manteca de cacao</option>
+                            <option value="0.192">Aceite de coco fraccionado</option>
+                            <option value="0.136">Aceite de rosa mosqueta</option>
+                        </select>
+                        <input type="number" class="recipe-oil-weight" placeholder="150" min="0" step="0.1">
+                        <span>g</span>
+                        <button type="button" class="remove-oil" onclick="removeOilRow(this)">✕</button>
+                    </div>
+                    <div class="oil-input-row">
+                        <select class="recipe-oil-select">
+                            <option value="0.128">Manteca de karité</option>
+                            <option value="0.135">Aceite de oliva</option>
+                            <option value="0.183">Aceite de coco</option>
+                            <option value="0.141">Aceite de palma</option>
+                            <option value="0.128">Aceite de ricino</option>
+                            <option value="0.135">Aceite de girasol</option>
+                            <option value="0.136">Aceite de almendra dulce</option>
+                            <option value="0.140">Sebo (grasa animal)</option>
+                            <option value="0.133">Aceite de aguacate</option>
+                            <option value="0.135">Aceite de soja</option>
+                            <option value="0.137">Aceite de cáñamo</option>
+                            <option value="0.136">Aceite de jojoba</option>
+                            <option value="0.069">Cera de abeja</option>
+                            <option value="0.138">Aceite de macadamia</option>
+                            <option value="0.134">Aceite de argán</option>
+                            <option value="0.139">Manteca de cacao</option>
+                            <option value="0.192">Aceite de coco fraccionado</option>
+                            <option value="0.136">Aceite de rosa mosqueta</option>
+                        </select>
+                        <input type="number" class="recipe-oil-weight" placeholder="100" min="0" step="0.1">
+                        <span>g</span>
+                        <button type="button" class="remove-oil" onclick="removeOilRow(this)">✕</button>
+                    </div>
+                </div>
+
+                <div class="recipe-controls">
+                    <button type="button" class="add-oil-btn" onclick="addOilRow()">+ Añadir Aceite</button>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="recipeDescuento">Descuento de sosa (%):</label>
+                        <input type="number" id="recipeDescuento" value="5" min="0" max="20" step="0.5">
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: end;">
+                        <button onclick="calcularReceta()">Calcular Receta</button>
+                        <button class="clear-btn" onclick="limpiarReceta()">Limpiar</button>
+                    </div>
+                </div>
+
+                <div id="resultadoReceta" class="results"></div>
+            </div>
+        </div>
+
+        <div class="tips">
+            <h3>💡 Consejos Profesionales</h3>
+            <div class="tip-item">
+                <strong>Descuento de sosa:</strong> El "sobregrasado" deja aceites sin saponificar que nutren la piel. 5-8% es ideal para uso corporal.
+            </div>
+            <div class="tip-item">
+                <strong>Seguridad:</strong> Siempre añade la sosa al agua, nunca al revés. Usa protección y ventilación adecuada.
+            </div>
+            <div class="tip-item">
+                <strong>Combinaciones:</strong> Mezcla aceites duros (coco, palma) con aceites suaves (oliva, girasol) para equilibrio.
+            </div>
+            <div class="tip-item">
+                <strong>Agua destilada:</strong> La calculadora usa relación 2.5:1 (agua:sosa) que da ~28% de concentración, ideal para la mayoría de jabones.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcularNaOH() {
+            const indiceSelect = document.getElementById("aceite");
+            const indice = parseFloat(indiceSelect.value);
+            const nombreAceite = indiceSelect.options[indiceSelect.selectedIndex].text;
+            const peso = parseFloat(document.getElementById("peso").value);
+            const descuento = parseFloat(document.getElementById("descuento").value) || 0;
+
+            if (isNaN(peso) || peso <= 0) {
+                document.getElementById("resultado").innerHTML = "⚠️ Por favor, introduce un peso válido.";
+                document.getElementById("resultado").className = "results show";
+                return;
+            }
+
+            const cantidadNaOH = peso * indice;
+            const cantidadConDescuento = cantidadNaOH * (1 - descuento / 100);
+            const aguaNaOH = cantidadConDescuento * 2.5; // Relación agua:sosa 2.5:1
+            const cantidadKOH = cantidadNaOH * 1.403; // Conversión a hidróxido de potasio
+
+            document.getElementById("resultado").innerHTML = `
+                <div class="result-item">
+                    <span>🧪 NaOH necesario:</span>
+                    <span>${cantidadConDescuento.toFixed(2)} g</span>
+                </div>
+                <div class="result-item">
+                    <span>💧 Agua destilada:</span>
+                    <span>${aguaNaOH.toFixed(2)} g</span>
+                </div>
+                <div class="result-item">
+                    <span>📊 Descuento aplicado:</span>
+                    <span>${descuento}%</span>
+                </div>
+                <div class="result-item">
+                    <span>🧽 Para KOH (jabón líquido):</span>
+                    <span>${(cantidadKOH * (1 - descuento / 100)).toFixed(2)} g</span>
+                </div>
+                <div class="result-item" style="background: rgba(255,255,255,0.3); margin-top: 10px;">
+                    <span><strong>📝 Aceite usado:</strong></span>
+                    <span><strong>${nombreAceite}</strong></span>
+                </div>
+            `;
+            document.getElementById("resultado").className = "results show";
+        }
+
+        function calcularReceta() {
+            const oilRows = document.querySelectorAll('.oil-input-row');
+            const descuento = parseFloat(document.getElementById('recipeDescuento').value) || 0;
+            let totalPeso = 0;
+            let totalNaOH = 0;
+            let recipeDetails = [];
+
+            oilRows.forEach(row => {
+                const select = row.querySelector('.recipe-oil-select');
+                const weightInput = row.querySelector('.recipe-oil-weight');
+                const peso = parseFloat(weightInput.value) || 0;
+                
+                if (peso > 0) {
+                    const sapIndex = parseFloat(select.value);
+                    const oilName = select.options[select.selectedIndex].text;
+                    const naohNeeded = peso * sapIndex;
+                    
+                    totalPeso += peso;
+                    totalNaOH += naohNeeded;
+                    recipeDetails.push({
+                        name: oilName,
+                        weight: peso,
+                        naoh: naohNeeded,
+                        percentage: 0 // Calcularemos después
+                    });
+                }
+            });
+
+            if (totalPeso === 0) {
+                document.getElementById("resultadoReceta").innerHTML = "⚠️ Introduce al menos un peso de aceite.";
+                document.getElementById("resultadoReceta").className = "results show";
+                return;
+            }
+
+            // Calcular porcentajes
+            recipeDetails.forEach(oil => {
+                oil.percentage = (oil.weight / totalPeso * 100).toFixed(1);
+            });
+
+            const totalNaOHConDescuento = totalNaOH * (1 - descuento / 100);
+            const aguaTotal = totalNaOHConDescuento * 2.5;
+
+            let recipeHTML = `
+                <div class="result-item">
+                    <span>⚖️ Peso total de aceites:</span>
+                    <span>${totalPeso.toFixed(2)} g</span>
+                </div>
+                <div class="result-item">
+                    <span>🧪 NaOH total necesario:</span>
+                    <span>${totalNaOHConDescuento.toFixed(2)} g</span>
+                </div>
+                <div class="result-item">
+                    <span>💧 Agua destilada:</span>
+                    <span>${aguaTotal.toFixed(2)} g</span>
+                </div>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.3);">
+                    <strong>📋 Composición de la receta:</strong>
+                </div>
+            `;
+
+            recipeDetails.forEach(oil => {
+                recipeHTML += `
+                    <div class="result-item">
+                        <span>${oil.name}:</span>
+                        <span>${oil.weight}g (${oil.percentage}%)</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById("resultadoReceta").innerHTML = recipeHTML;
+            document.getElementById("resultadoReceta").className = "results show";
+        }
+
+        function limpiarReceta() {
+            document.querySelectorAll('.recipe-oil-weight').forEach(input => {
+                input.value = '';
+            });
+            document.getElementById('resultadoReceta').className = 'results';
+        }
+
+        function addOilRow() {
+            const container = document.getElementById('recipeInputs');
+            const newRow = document.createElement('div');
+            newRow.className = 'oil-input-row';
+            newRow.innerHTML = `
+                <select class="recipe-oil-select">
+                    <option value="0.135">Aceite de oliva</option>
+                    <option value="0.183">Aceite de coco</option>
+                    <option value="0.141">Aceite de palma</option>
+                    <option value="0.128">Manteca de karité</option>
+                    <option value="0.128">Aceite de ricino</option>
+                    <option value="0.135">Aceite de girasol</option>
+                    <option value="0.136">Aceite de almendra dulce</option>
+                    <option value="0.140">Sebo (grasa animal)</option>
+                    <option value="0.133">Aceite de aguacate</option>
+                    <option value="0.135">Aceite de soja</option>
+                    <option value="0.137">Aceite de cáñamo</option>
+                    <option value="0.136">Aceite de jojoba</option>
+                    <option value="0.069">Cera de abeja</option>
+                    <option value="0.138">Aceite de macadamia</option>
+                    <option value="0.134">Aceite de argán</option>
+                    <option value="0.139">Manteca de cacao</option>
+                    <option value="0.192">Aceite de coco fraccionado</option>
+                    <option value="0.136">Aceite de rosa mosqueta</option>
+                </select>
+                <input type="number" class="recipe-oil-weight" placeholder="0" min="0" step="0.1">
+                <span>g</span>
+                <button type="button" class="remove-oil" onclick="removeOilRow(this)">✕</button>
+            `;
+            
+            container.appendChild(newRow);
+            
+            // Actualizar todos los event listeners
+            addEventListenersToRecipeInputs();
+        }
+
+        function removeOilRow(button) {
+            const row = button.closest('.oil-input-row');
+            const container = document.getElementById('recipeInputs');
+            
+            // Solo permitir eliminar si hay más de una fila
+            if (container.children.length > 1) {
+                row.remove();
+                // Recalcular automáticamente después de eliminar
+                setTimeout(autoCalculateRecipe, 100);
+            } else {
+                alert('Debe mantener al menos un aceite en la receta.');
+            }
+        }
+
+        function autoCalculateRecipe() {
+            const hasValues = Array.from(document.querySelectorAll('.recipe-oil-weight'))
+                .some(inp => inp.value && parseFloat(inp.value) > 0);
+            if (hasValues) {
+                setTimeout(calcularReceta, 300); // Pequeño delay para mejor UX
+            }
+        }
+
+        // Añadir event listeners para cálculo automático
+        document.getElementById("peso").addEventListener('input', function() {
+            if (this.value) calcularNaOH();
+        });
+
+        document.getElementById("descuento").addEventListener('input', function() {
+            const peso = document.getElementById("peso").value;
+            if (peso) calcularNaOH();
+        });
+
+        // Añadir event listeners cuando la página carga
+        document.addEventListener('DOMContentLoaded', function() {
+            // Event listeners para los inputs existentes
+            addEventListenersToRecipeInputs();
+        });
+
+        function addEventListenersToRecipeInputs() {
+            document.querySelectorAll('.recipe-oil-weight').forEach(input => {
+                // Remover listener anterior si existe para evitar duplicados
+                input.removeEventListener('input', autoCalculateRecipe);
+                input.addEventListener('input', autoCalculateRecipe);
+            });
+        }
+    </script>
+</body>
+</html>
